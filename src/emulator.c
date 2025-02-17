@@ -126,6 +126,35 @@ void step(Emulator *emulator) {
             emulator->v[(instruction >> 8) & 0xF] &= emulator->v[(instruction >> 4) & 0xF];
             break;
 
+        case 4: { // ADD
+            uint16_t const sum =
+                    (uint16_t)emulator->v[(instruction >> 8) & 0xF] + (uint16_t)emulator->v[(instruction >> 4) & 0xF];
+            emulator->v[(instruction >> 8) & 0xF] = sum;
+            emulator->v[0xF] = sum > 0xFF;
+
+            break;
+        }
+
+        case 5: { // SUB
+            uint16_t const a = (uint16_t)emulator->v[(instruction >> 8) & 0xF];
+            uint16_t const b = (uint16_t)emulator->v[(instruction >> 4) & 0xF];
+            uint16_t const difference = a - b;
+            emulator->v[(instruction >> 8) & 0xF] = difference;
+            emulator->v[0xF] = a > b;
+
+            break;
+        }
+
+        case 7: { // SUB
+            uint16_t const a = (uint16_t)emulator->v[(instruction >> 8) & 0xF];
+            uint16_t const b = (uint16_t)emulator->v[(instruction >> 4) & 0xF];
+            uint16_t const difference = b - a;
+            emulator->v[(instruction >> 8) & 0xF] = difference;
+            emulator->v[0xF] = b > a;
+
+            break;
+        }
+
         default: assert(!"TODO");
         }
 
