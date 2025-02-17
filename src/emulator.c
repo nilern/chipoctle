@@ -136,21 +136,37 @@ void step(Emulator *emulator) {
         }
 
         case 5: { // SUB
-            uint16_t const a = (uint16_t)emulator->v[(instruction >> 8) & 0xF];
-            uint16_t const b = (uint16_t)emulator->v[(instruction >> 4) & 0xF];
-            uint16_t const difference = a - b;
-            emulator->v[(instruction >> 8) & 0xF] = difference;
+            uint8_t const a = (uint16_t)emulator->v[(instruction >> 8) & 0xF];
+            uint8_t const b = (uint16_t)emulator->v[(instruction >> 4) & 0xF];
+            uint8_t const difference = a - b;
+            emulator->v[(instruction >> 8) & 0xF] = difference & 0xFF;
             emulator->v[0xF] = a > b;
 
             break;
         }
 
+        case 6: { // SHR
+            uint8_t const a = emulator->v[(instruction >> 8) & 0xF];
+            emulator->v[(instruction >> 8) & 0xF] = a >> 1;
+            emulator->v[0xF] = a & 0x1;
+
+            break;
+        }
+
         case 7: { // SUB
-            uint16_t const a = (uint16_t)emulator->v[(instruction >> 8) & 0xF];
-            uint16_t const b = (uint16_t)emulator->v[(instruction >> 4) & 0xF];
-            uint16_t const difference = b - a;
-            emulator->v[(instruction >> 8) & 0xF] = difference;
+            uint8_t const a = (uint16_t)emulator->v[(instruction >> 8) & 0xF];
+            uint8_t const b = (uint16_t)emulator->v[(instruction >> 4) & 0xF];
+            uint8_t const difference = b - a;
+            emulator->v[(instruction >> 8) & 0xF] = difference & 0xFF;
             emulator->v[0xF] = b > a;
+
+            break;
+        }
+
+        case 0xE: { // SHL
+            uint8_t const a = emulator->v[(instruction >> 8) & 0xF];
+            emulator->v[(instruction >> 8) & 0xF] = a << 1;
+            emulator->v[0xF] = a >> 7;
 
             break;
         }
