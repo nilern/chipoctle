@@ -64,12 +64,21 @@ void step(Emulator *emulator) {
             memset(emulator->display, false, displayWidth * displayHeight);
             break;
 
+        case 0x00EE: // RET
+            emulator->pc = emulator->stack[--emulator->sp];
+            break;
+
         default: {}
         }
         break;
 
     case 0x1000: // JMP
         emulator->pc = instruction & 0x0FFF;
+        break;
+
+    case 0x2000: // CALL
+        emulator->stack[emulator->sp++] = emulator->pc;
+        emulator->pc = instruction & 0xFFF;
         break;
 
     case 0x3000: // SE (const)
