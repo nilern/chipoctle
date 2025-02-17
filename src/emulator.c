@@ -27,19 +27,88 @@ static uint8_t const font[] = {
 
 static size_t const fontOffset = 80;
 
-Emulator makeEmulator() {
+static size_t const romStart = 0x200;
+
+static size_t const spriteWidth = 8;
+
+Emulator makeEmulator(FILE* rom) {
     uint8_t* const memory = (uint8_t*)malloc(memorySize);
     assert(memory);
 
     memcpy(memory + fontOffset, font, sizeof font / sizeof *font);
 
-    bool* const display = (bool*)malloc(displayWidth * displayHeight * sizeof(bool));
-    memset(display, true, displayWidth * displayHeight);
+    for (int c, i = 0; (c = fgetc(rom)) != EOF; ++i) {
+        memory[romStart + i] = c;
+    }
 
-    return (Emulator){.memory = memory, .display = display};
+    bool* const display = (bool*)malloc(displayWidth * displayHeight * sizeof(bool));
+    memset(display, false, displayWidth * displayHeight);
+
+    return (Emulator){.pc = romStart, .memory = memory, .display = display};
 }
 
 void destroyEmulator(Emulator* emulator) {
     free(emulator->memory);
     free(emulator->display);
+}
+
+void step(Emulator *emulator) {
+    if (emulator->pc >= memorySize) { return; }
+
+    uint16_t instruction = emulator->memory[emulator->pc++] << 8 | emulator->memory[emulator->pc++];
+
+    switch (instruction & 0xF000) {
+    case 0x0000:
+        switch (instruction) {
+        case 0x00E0: // CLS
+            memset(emulator->display, false, displayWidth * displayHeight);
+            break;
+
+        case 0x00EE:
+            assert(!"TODO");
+            break;
+
+        default: {}
+        }
+        break;
+
+    case 0x1000: // JMP
+        emulator->pc = instruction & 0x0FFF;
+        break;
+
+    case 0x6000: // LD (const)
+        emulator->v[(instruction >> 8) & 0xF] = instruction & 0xFF;
+        break;
+
+    case 0x7000: // ADD (const)
+        emulator->v[(instruction >> 8) & 0xF] += instruction & 0xFF;
+        break;
+
+    case 0xD000: { // DRW
+        uint8_t const x = emulator->v[(instruction >> 8) & 0xF];
+        uint8_t const y = emulator->v[(instruction >> 4) & 0xF];
+        uint8_t const height = instruction & 0xF;
+
+        emulator->v[0xF] = 0;
+        for (size_t spriteY = 0; spriteY < height; ++spriteY) {
+            uint8_t const line = emulator->memory[emulator->i + spriteY];
+
+            for (size_t spriteX = 0; spriteX < spriteWidth; ++spriteX) {
+                bool const wasOn = emulator->display[(spriteWidth * 8) * (y + spriteY) + (x + spriteX)];
+                bool const on = (line & (0x80 >> spriteX)) != 0;
+
+                emulator->display[(spriteWidth * 8) * (y + spriteY) + (x + spriteX)] = wasOn ^ on;
+                emulator->v[0xf] = wasOn && !on;
+            }
+        }
+
+        break;
+    }
+
+    case 0xA000: // LD I (const)
+        emulator->i = instruction & 0xFFF;
+        break;
+
+    default: assert(!"TODO");
+    }
 }

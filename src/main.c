@@ -18,7 +18,11 @@ static Rect const windowSize = {
 };
 
 int main(int argc, char** argv) {
-    Emulator emulator = makeEmulator();
+    assert(argc >= 2);
+    FILE* const rom = fopen(argv[1], "rb");
+    Emulator emulator = makeEmulator(rom);
+    fclose(rom);
+
     SDL_Init(SDL_INIT_VIDEO);
     SDL_Window * window = SDL_CreateWindow(appName,
                                            SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
@@ -32,6 +36,8 @@ int main(int argc, char** argv) {
     assert(pixels);
 
     for (;/*ever*/;) {
+        step(&emulator);
+
         for (size_t y = 0; y < windowSize.height; ++y) {
             for (size_t x = 0; x < windowSize.width; ++x) {
                 bool const on = emulator.display[y / scale * displayWidth + x / scale];
@@ -41,7 +47,7 @@ int main(int argc, char** argv) {
         SDL_UpdateTexture(texture, NULL, pixels, windowSize.width * sizeof(Uint32));
 
         SDL_Event event;
-        SDL_WaitEvent(&event);
+        SDL_PollEvent(&event);
         switch (event.type) {
         case SDL_QUIT: goto exit;
         }
