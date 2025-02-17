@@ -108,6 +108,29 @@ void step(Emulator *emulator) {
         emulator->v[(instruction >> 8) & 0xF] += instruction & 0xFF;
         break;
 
+    case 0x8000:
+        switch (instruction & 0xF) {
+        case 0: // LD
+            emulator->v[(instruction >> 8) & 0xF] = emulator->v[(instruction >> 4) & 0xF];
+            break;
+
+        case 1: // OR
+            emulator->v[(instruction >> 8) & 0xF] |= emulator->v[(instruction >> 4) & 0xF];
+            break;
+
+        case 2: // AND
+            emulator->v[(instruction >> 8) & 0xF] &= emulator->v[(instruction >> 4) & 0xF];
+            break;
+
+        case 3: // XOR
+            emulator->v[(instruction >> 8) & 0xF] &= emulator->v[(instruction >> 4) & 0xF];
+            break;
+
+        default: assert(!"TODO");
+        }
+
+        break;
+
     case 0x9000: // SNE
         if (emulator->memory[emulator->v[(instruction >> 8) & 0xF]]
                 != emulator->memory[emulator->v[(instruction >> 4) & 0xF]]) {
