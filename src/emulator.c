@@ -33,9 +33,13 @@ Emulator makeEmulator() {
 
     memcpy(memory + fontOffset, font, sizeof font / sizeof *font);
 
-    return (Emulator){.memory = memory};
+    bool* const display = (bool*)malloc(displayWidth * displayHeight * sizeof(bool));
+    memset(display, true, displayWidth * displayHeight);
+
+    return (Emulator){.memory = memory, .display = display};
 }
 
 void destroyEmulator(Emulator* emulator) {
     free(emulator->memory);
+    free(emulator->display);
 }

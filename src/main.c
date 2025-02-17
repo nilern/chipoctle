@@ -10,16 +10,12 @@ typedef struct Rect {
 
 static char const appName[] = "Chipoctle";
 
-static size_t const displayWidth = 64;
-static size_t const displayHeight = 48;
 static size_t const scale = 10;
 
 static Rect const windowSize = {
     .width = displayWidth * scale,
     .height = displayHeight * scale
 };
-
-static size_t const backgroundColor = 0;
 
 int main(int argc, char** argv) {
     Emulator emulator = makeEmulator();
@@ -34,9 +30,14 @@ int main(int argc, char** argv) {
                                              windowSize.width, windowSize.height);
     Uint32* pixels = (Uint32*)malloc(windowSize.width * windowSize.height * sizeof(Uint32));
     assert(pixels);
-    memset(pixels, backgroundColor, windowSize.width * windowSize.height * sizeof(Uint32));
 
     for (;/*ever*/;) {
+        for (size_t y = 0; y < windowSize.height; ++y) {
+            for (size_t x = 0; x < windowSize.width; ++x) {
+                bool const on = emulator.display[y / scale * displayWidth + x / scale];
+                pixels[y * windowSize.width + x] = on ? foregroundColor : backgroundColor;
+            }
+        }
         SDL_UpdateTexture(texture, NULL, pixels, windowSize.width * sizeof(Uint32));
 
         SDL_Event event;
