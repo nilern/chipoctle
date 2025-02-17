@@ -171,7 +171,7 @@ void step(Emulator *emulator) {
             break;
         }
 
-        default: assert(!"TODO");
+        default: assert(!"invalid instruction");
         }
 
         break;
@@ -203,6 +203,20 @@ void step(Emulator *emulator) {
 
         break;
     }
+
+    case 0xF000:
+        switch (instruction & 0xFF)  {
+        case 0x55: // LD
+            memcpy(&emulator->memory[emulator->i], emulator->v, ((instruction >> 8) & 0xF) + 1);
+            break;
+
+        case 0x65: // LD
+            memcpy(emulator->v, &emulator->memory[emulator->i], ((instruction >> 8) & 0xF) + 1);
+            break;
+
+        default: assert(!"invalid instruction");
+        }
+        break;
 
     case 0xA000: // LD I (const)
         emulator->i = instruction & 0xFFF;
