@@ -64,10 +64,6 @@ void step(Emulator *emulator) {
             memset(emulator->display, false, displayWidth * displayHeight);
             break;
 
-        case 0x00EE:
-            assert(!"TODO");
-            break;
-
         default: {}
         }
         break;
@@ -76,12 +72,38 @@ void step(Emulator *emulator) {
         emulator->pc = instruction & 0x0FFF;
         break;
 
+    case 0x3000: // SE (const)
+        if (emulator->memory[emulator->v[(instruction >> 8) & 0xF]] == (instruction & 0xF)) {
+            emulator->pc += 2;
+        }
+        break;
+
+    case 0x4000: // SNE (const)
+        if (emulator->memory[emulator->v[(instruction >> 8) & 0xF]] != (instruction & 0xF)) {
+            emulator->pc += 2;
+        }
+        break;
+
+    case 0x5000: // SE
+        if (emulator->memory[emulator->v[(instruction >> 8) & 0xF]]
+                == emulator->memory[emulator->v[(instruction >> 4) & 0xF]]) {
+            emulator->pc += 2;
+        }
+        break;
+
     case 0x6000: // LD (const)
         emulator->v[(instruction >> 8) & 0xF] = instruction & 0xFF;
         break;
 
     case 0x7000: // ADD (const)
         emulator->v[(instruction >> 8) & 0xF] += instruction & 0xFF;
+        break;
+
+    case 0x9000: // SNE
+        if (emulator->memory[emulator->v[(instruction >> 8) & 0xF]]
+                != emulator->memory[emulator->v[(instruction >> 4) & 0xF]]) {
+            emulator->pc += 2;
+        }
         break;
 
     case 0xD000: { // DRW

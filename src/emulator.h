@@ -16,6 +16,8 @@ typedef struct Emulator {
     uint16_t pc;
     uint8_t v[16];
     uint16_t i;
+    uint8_t sp;
+    uint16_t stack[16];
     uint8_t* memory;
     bool* display;
 } Emulator;
