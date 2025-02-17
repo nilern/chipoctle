@@ -206,6 +206,17 @@ void step(Emulator *emulator) {
 
     case 0xF000:
         switch (instruction & 0xFF)  {
+        case 0x33: {// LD B
+            uint8_t v = emulator->v[(instruction >> 8) & 0xF];
+            emulator->memory[emulator->i + 2] = v % 10;
+            v /= 10;
+            emulator->memory[emulator->i + 1] = v % 10;
+            v /= 10;
+            emulator->memory[emulator->i + 1] = v % 10;
+
+            break;
+        }
+
         case 0x55: // LD
             memcpy(&emulator->memory[emulator->i], emulator->v, ((instruction >> 8) & 0xF) + 1);
             break;
